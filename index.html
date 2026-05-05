@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>私人安全加密箱</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  <style>
+    :root { --primary: #2563eb; --bg: #f8fafc; }
+    body { font-family: -apple-system, "Segoe UI", sans-serif; background: var(--bg); padding: 20px; display: flex; justify-content: center; }
+    .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+    h2 { margin-top: 0; color: #1e293b; font-size: 1.25rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 1rem; }
+    label { display: block; margin: 1rem 0 0.5rem; font-weight: 600; color: #475569; font-size: 0.9rem; }
+    input, textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-family: monospace; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 1.5rem; }
+    button { padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: opacity 0.2s; }
+    .btn-enc { background: #dc2626; color: white; }
+    .btn-dec { background: #16a34a; color: white; }
+    button:hover { opacity: 0.9; }
+    #output { margin-top: 1.5rem; padding: 12px; background: #f1f5f9; border-radius: 6px; word-break: break-all; border: 1px dashed #cbd5e1; min-height: 40px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>AES-256 本地加解密工具</h2>
+    
+    <label>自定义密钥 (Master Key)</label>
+    <input type="password" id="key" placeholder="输入只有你知道的密钥...">
+
+    <label>操作内容 (明文/密文)</label>
+    <textarea id="data" rows="4" placeholder="粘贴助记词、私钥或银行卡号..."></textarea>
+
+    <div class="actions">
+      <button class="btn-enc" onclick="run('enc')">正向加密</button>
+      <button class="btn-dec" onclick="run('dec')">逆向解密</button>
+    </div>
+
+    <label>结果</label>
+    <div id="output">等待操作...</div>
+  </div>
+
+  <script>
+    function run(mode) {
+      const pwd = document.getElementById('key').value;
+      const text = document.getElementById('data').value;
+      const out = document.getElementById('output');
+
+      if (!pwd || !text) { alert("请完整填写密钥和内容"); return; }
+
+      try {
+        if (mode === 'enc') {
+          out.innerText = CryptoJS.AES.encrypt(text, pwd).toString();
+        } else {
+          const bytes = CryptoJS.AES.decrypt(text, pwd);
+          const original = bytes.toString(CryptoJS.enc.Utf8);
+          if (!original) throw new Error("密钥错误或密文损坏");
+          out.innerText = original;
+        }
+      } catch (e) {
+        out.innerText = "错误: " + e.message;
+      }
+    }
+  </script>
+</body>
+</html>
